@@ -6,17 +6,16 @@
 <title>Daily Streak — Ежедневный вход</title>
 <style>
   :root {
-    /* Цветовая палитра — меняйте под себя */
+    /* Дефолтная тема (зелёная) — перезаписывается JS при выборе другой */
     --bg-from: #0f172a;
     --bg-to: #1e293b;
     --card-bg: rgba(255, 255, 255, 0.06);
     --card-border: rgba(255, 255, 255, 0.12);
     --text-primary: #f1f5f9;
     --text-muted: #94a3b8;
-    --accent: #10b981;          /* зелёный акцент */
+    --accent: #10b981;
     --accent-2: #34d399;
     --accent-glow: rgba(16, 185, 129, 0.45);
-    --danger: #f43f5e;
     --tile-bg: rgba(255, 255, 255, 0.04);
     --tile-border: rgba(255, 255, 255, 0.08);
     --radius-card: 56px;
@@ -34,6 +33,7 @@
     background: linear-gradient(160deg, var(--bg-from) 0%, var(--bg-to) 100%);
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
+    transition: background 0.4s ease;
   }
 
   body {
@@ -45,7 +45,7 @@
 
   .widget {
     width: 100%;
-    max-width: 5640px;
+    max-width: 560px;
     padding: 40px 36px 32px;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -55,6 +55,7 @@
     box-shadow:
       0 30px 80px -20px rgba(0, 0, 0, 0.6),
       inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    position: relative;
   }
 
   .header {
@@ -62,6 +63,7 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 28px;
+    gap: 12px;
   }
 
   .title {
@@ -80,6 +82,7 @@
     background: var(--accent);
     box-shadow: 0 0 12px var(--accent-glow);
     animation: pulse 2s ease-in-out infinite;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
   }
 
   @keyframes pulse {
@@ -87,10 +90,136 @@
     50% { transform: scale(1.25); opacity: 0.7; }
   }
 
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   .date-label {
     font-size: 13px;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Кнопка настроек */
+  .settings-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--tile-border);
+    background: var(--tile-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    padding: 0;
+  }
+
+  .settings-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .settings-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Панель настроек */
+  .settings-panel {
+    position: absolute;
+    top: 88px;
+    right: 36px;
+    width: 280px;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.7);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .settings-panel.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .settings-title {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .theme-swatch {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    padding: 0;
+  }
+
+  .theme-swatch:hover {
+    transform: scale(1.1);
+  }
+
+  .theme-swatch.active {
+    border-color: var(--text-primary);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .theme-swatch.active::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    background: rgba(244, 63, 94, 0.1);
+    color: #f43f5e;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .reset-btn:hover {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: #f43f5e;
   }
 
   .stats {
@@ -153,7 +282,7 @@
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    color: #052e1a;
+    color: #fff;
     cursor: pointer;
     background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
     box-shadow:
@@ -161,6 +290,7 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.4);
     transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
     margin-bottom: 28px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   }
 
   .checkin-btn:hover:not(:disabled) {
@@ -235,6 +365,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: color 0.3s ease;
   }
 
   .day .date {
@@ -245,8 +376,8 @@
   }
 
   .day.done {
-    background: rgba(16, 185, 129, 0.14);
-    border-color: rgba(16, 185, 129, 0.4);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   }
 
   .day.done .icon {
@@ -255,11 +386,13 @@
 
   .day.today {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+    box-shadow: 0 0 0 2px var(--accent-glow);
   }
 
   .day.today.done {
-    background: linear-gradient(180deg, rgba(16,185,129,0.25) 0%, rgba(16,185,129,0.1) 100%);
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--accent) 30%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 10%, transparent) 100%);
   }
 
   .footer {
@@ -276,7 +409,6 @@
     font-weight: 600;
   }
 
-  /* Адаптив */
   @media (max-width: 480px) {
     .widget {
       padding: 28px 20px 22px;
@@ -287,6 +419,12 @@
     .day { min-height: 64px; padding: 8px 2px; }
     .day .icon { font-size: 18px; }
     .heatmap { gap: 5px; }
+    .settings-panel {
+      right: 20px;
+      width: calc(100% - 40px);
+      max-width: 300px;
+    }
+    .date-label { display: none; }
   }
 </style>
 </head>
@@ -295,7 +433,22 @@
   <main class="widget" role="application" aria-label="Виджет ежедневного входа">
     <div class="header">
       <div class="title"><span class="dot"></span>Daily Streak</div>
-      <div class="date-label" id="todayLabel">—</div>
+      <div class="header-right">
+        <div class="date-label" id="todayLabel">—</div>
+        <button class="settings-btn" id="settingsBtn" type="button" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Панель настроек -->
+    <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Настройки темы">
+      <div class="settings-title">Цветовая тема</div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <button class="reset-btn" id="resetBtn" type="button">Сбросить все данные</button>
     </div>
 
     <div class="stats">
@@ -327,9 +480,44 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    dates: 'streakDates',   // массив строк YYYY-MM-DD
-    max:   'streakMax'      // число — рекорд
+    dates: 'streakDates',
+    max:   'streakMax',
+    theme: 'streakTheme'
   };
+
+  // ---------- Темы ----------
+  const THEMES = {
+    green:  { name: 'Зелёный',   accent: '#10b981', accent2: '#34d399' },
+    purple: { name: 'Фиолетовый',accent: '#8b5cf6', accent2: '#a78bfa' },
+    blue:   { name: 'Синий',     accent: '#3b82f6', accent2: '#60a5fa' },
+    orange: { name: 'Оранжевый', accent: '#f97316', accent2: '#fb923c' },
+    pink:   { name: 'Розовый',   accent: '#ec4899', accent2: '#f472b6' },
+    cyan:   { name: 'Бирюза',    accent: '#06b6d4', accent2: '#22d3ee' }
+  };
+
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    return {
+      r: parseInt(h.substring(0, 2), 16),
+      g: parseInt(h.substring(2, 4), 16),
+      b: parseInt(h.substring(4, 6), 16)
+    };
+  }
+
+  function applyTheme(key) {
+    const theme = THEMES[key] || THEMES.green;
+    const rgb = hexToRgb(theme.accent);
+    const root = document.documentElement.style;
+    root.setProperty('--accent', theme.accent);
+    root.setProperty('--accent-2', theme.accent2);
+    root.setProperty('--accent-glow', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.45)`);
+    localStorage.setItem(STORAGE_KEYS.theme, key);
+  }
+
+  function loadTheme() {
+    const saved = localStorage.getItem(STORAGE_KEYS.theme);
+    return THEMES[saved] ? saved : 'green';
+  }
 
   // ---------- Работа с датами ----------
   const pad = n => String(n).padStart(2, '0');
@@ -368,7 +556,6 @@
       if (!raw) return [];
       const arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return [];
-      // Оставляем только валидные строки и уникальные
       return [...new Set(arr.filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)))].sort();
     } catch (e) { return []; }
   }
@@ -388,7 +575,6 @@
 
   // ---------- Логика серии ----------
   function computeCurrent(dates) {
-    // Считаем непрерывную серию «с конца»: начиная с сегодня или вчера
     const today = todayStr();
     const yesterday = addDays(today, -1);
     const set = new Set(dates);
@@ -412,6 +598,10 @@
   const $btn     = document.getElementById('checkinBtn');
   const $heat    = document.getElementById('heatmap');
   const $date    = document.getElementById('todayLabel');
+  const $settingsBtn   = document.getElementById('settingsBtn');
+  const $settingsPanel = document.getElementById('settingsPanel');
+  const $themeGrid     = document.getElementById('themeGrid');
+  const $resetBtn      = document.getElementById('resetBtn');
 
   function renderStats() {
     const dates = loadDates();
@@ -437,7 +627,6 @@
     const today = todayStr();
     $heat.innerHTML = '';
 
-    // 6 дней назад + сегодня = 7 ячеек
     for (let i = 6; i >= 0; i--) {
       const dateStr = addDays(today, -i);
       const d = parseDate(dateStr);
@@ -453,13 +642,9 @@
 
       const icon = document.createElement('div');
       icon.className = 'icon';
-      if (isDone) {
-        icon.textContent = '✓';
-      } else if (isToday) {
-        icon.textContent = '★';
-      } else {
-        icon.textContent = '○';
-      }
+      if (isDone) icon.textContent = '✓';
+      else if (isToday) icon.textContent = '★';
+      else icon.textContent = '○';
 
       const dt = document.createElement('div');
       dt.className = 'date';
@@ -472,30 +657,67 @@
     }
   }
 
+  function renderThemeGrid() {
+    const active = loadTheme();
+    $themeGrid.innerHTML = '';
+    Object.entries(THEMES).forEach(([key, theme]) => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'theme-swatch' + (key === active ? ' active' : '');
+      swatch.style.background = `linear-gradient(135deg, ${theme.accent2}, ${theme.accent})`;
+      swatch.title = theme.name;
+      swatch.setAttribute('aria-label', theme.name);
+      swatch.addEventListener('click', () => {
+        applyTheme(key);
+        renderThemeGrid();
+      });
+      $themeGrid.appendChild(swatch);
+    });
+  }
+
   function renderAll() {
     renderStats();
     renderHeatmap();
+    renderThemeGrid();
   }
+
+  // ---------- Настройки ----------
+  $settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    $settingsPanel.classList.toggle('open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!$settingsPanel.contains(e.target) && e.target !== $settingsBtn) {
+      $settingsPanel.classList.remove('open');
+    }
+  });
+
+  $resetBtn.addEventListener('click', () => {
+    const ok = confirm('Удалить все отметки и сбросить рекорд? Это действие нельзя отменить.');
+    if (!ok) return;
+    localStorage.removeItem(STORAGE_KEYS.dates);
+    localStorage.removeItem(STORAGE_KEYS.max);
+    renderAll();
+  });
 
   // ---------- Обработчик кнопки ----------
   $btn.addEventListener('click', () => {
     if ($btn.disabled) return;
     const today = todayStr();
     const dates = loadDates();
-    if (dates.includes(today)) return; // защита от повторной отметки
+    if (dates.includes(today)) return;
 
     dates.push(today);
     saveDates(dates);
 
-    // Анимация
     $btn.classList.add('celebrate');
     setTimeout(() => $btn.classList.remove('celebrate'), 600);
 
     renderAll();
   });
 
-  // ---------- Авто-обновление при смене дня ----------
-  // Пересчитываем каждую минуту — если наступил новый день, кнопка снова активна.
+  // ---------- Авто-обновление ----------
   let lastKnownDay = todayStr();
   setInterval(() => {
     const now = todayStr();
@@ -505,7 +727,8 @@
     }
   }, 60 * 1000);
 
-  // ---------- Первичный рендер ----------
+  // ---------- Старт ----------
+  applyTheme(loadTheme());
   renderAll();
 })();
 </script>
