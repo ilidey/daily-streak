@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Streak — Ежедневный вход</title>
+<style>
+  :root {
+    /* Цветовая палитра — меняйте под себя */
+    --bg-from: #0f172a;
+    --bg-to: #1e293b;
+    --card-bg: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #10b981;          /* зелёный акцент */
+    --accent-2: #34d399;
+    --accent-glow: rgba(16, 185, 129, 0.45);
+    --danger: #f43f5e;
+    --tile-bg: rgba(255, 255, 255, 0.04);
+    --tile-border: rgba(255, 255, 255, 0.08);
+    --radius-card: 56px;
+    --radius-tile: 22px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
+    background: linear-gradient(160deg, var(--bg-from) 0%, var(--bg-to) 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 5640px;
+    padding: 40px 36px 32px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    box-shadow:
+      0 30px 80px -20px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+  }
+
+  .date-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .tile {
+    background: var(--tile-bg);
+    border: 1px solid var(--tile-border);
+    border-radius: var(--radius-tile);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.2s ease;
+  }
+
+  .tile:hover { transform: translateY(-2px); }
+
+  .tile .label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .tile .value {
+    font-size: 38px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .tile.current .value {
+    background: linear-gradient(180deg, var(--accent-2) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .tile .unit {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .checkin-btn {
+    width: 100%;
+    padding: 20px;
+    border: none;
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #052e1a;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
+    box-shadow:
+      0 12px 30px -8px var(--accent-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    margin-bottom: 28px;
+  }
+
+  .checkin-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      0 18px 40px -8px var(--accent-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .checkin-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .checkin-btn:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.5) brightness(0.85);
+    box-shadow: none;
+  }
+
+  .checkin-btn.celebrate {
+    animation: celebrate 0.6s ease;
+  }
+
+  @keyframes celebrate {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.05); }
+    60% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+
+  .heatmap-title {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .heatmap {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .day {
+    background: var(--tile-bg);
+    border: 1px solid var(--tile-border);
+    border-radius: 16px;
+    padding: 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 74px;
+    transition: all 0.25s ease;
+  }
+
+  .day .weekday {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .day .icon {
+    font-size: 22px;
+    line-height: 1;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .day .date {
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day.done {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  .day.done .icon {
+    color: var(--accent-2);
+  }
+
+  .day.today {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+  }
+
+  .day.today.done {
+    background: linear-gradient(180deg, rgba(16,185,129,0.25) 0%, rgba(16,185,129,0.1) 100%);
+  }
+
+  .footer {
+    border-top: 1px solid var(--tile-border);
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .footer strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Адаптив */
+  @media (max-width: 480px) {
+    .widget {
+      padding: 28px 20px 22px;
+      border-radius: 36px;
+    }
+    .tile .value { font-size: 30px; }
+    .checkin-btn { padding: 18px; font-size: 14px; }
+    .day { min-height: 64px; padding: 8px 2px; }
+    .day .icon { font-size: 18px; }
+    .heatmap { gap: 5px; }
+  }
+</style>
+</head>
+<body>
+
+  <main class="widget" role="application" aria-label="Виджет ежедневного входа">
+    <div class="header">
+      <div class="title"><span class="dot"></span>Daily Streak</div>
+      <div class="date-label" id="todayLabel">—</div>
+    </div>
+
+    <div class="stats">
+      <div class="tile current">
+        <span class="label">Current</span>
+        <span class="value" id="currentValue">0</span>
+        <span class="unit">дней подряд</span>
+      </div>
+      <div class="tile">
+        <span class="label">Max</span>
+        <span class="value" id="maxValue">0</span>
+        <span class="unit">рекорд</span>
+      </div>
+    </div>
+
+    <button class="checkin-btn" id="checkinBtn" type="button">Mark as done</button>
+
+    <div class="heatmap-title">Последние 7 дней</div>
+    <div class="heatmap" id="heatmap" aria-label="Тепловая карта за неделю"></div>
+
+    <div class="footer">
+      🔒 <strong>Данные хранятся локально в браузере.</strong><br/>
+      Одна отметка в день. Серия сбрасывается при пропуске.
+    </div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    dates: 'streakDates',   // массив строк YYYY-MM-DD
+    max:   'streakMax'      // число — рекорд
+  };
+
+  // ---------- Работа с датами ----------
+  const pad = n => String(n).padStart(2, '0');
+
+  function formatDate(date) {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  function todayStr() {
+    return formatDate(new Date());
+  }
+
+  function parseDate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(dateStr, delta) {
+    const d = parseDate(dateStr);
+    d.setDate(d.getDate() + delta);
+    return formatDate(d);
+  }
+
+  function displayDate(dateStr) {
+    const d = parseDate(dateStr);
+    const months = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+    return `${d.getDate()} ${months[d.getMonth()]}`;
+  }
+
+  const WEEKDAYS_RU = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+
+  // ---------- Хранилище ----------
+  function loadDates() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.dates);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      // Оставляем только валидные строки и уникальные
+      return [...new Set(arr.filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)))].sort();
+    } catch (e) { return []; }
+  }
+
+  function saveDates(arr) {
+    localStorage.setItem(STORAGE_KEYS.dates, JSON.stringify(arr));
+  }
+
+  function loadMax() {
+    const v = parseInt(localStorage.getItem(STORAGE_KEYS.max) || '0', 10);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function saveMax(v) {
+    localStorage.setItem(STORAGE_KEYS.max, String(v));
+  }
+
+  // ---------- Логика серии ----------
+  function computeCurrent(dates) {
+    // Считаем непрерывную серию «с конца»: начиная с сегодня или вчера
+    const today = todayStr();
+    const yesterday = addDays(today, -1);
+    const set = new Set(dates);
+
+    let cursor;
+    if (set.has(today)) cursor = today;
+    else if (set.has(yesterday)) cursor = yesterday;
+    else return 0;
+
+    let count = 0;
+    while (set.has(cursor)) {
+      count++;
+      cursor = addDays(cursor, -1);
+    }
+    return count;
+  }
+
+  // ---------- DOM ----------
+  const $current = document.getElementById('currentValue');
+  const $max     = document.getElementById('maxValue');
+  const $btn     = document.getElementById('checkinBtn');
+  const $heat    = document.getElementById('heatmap');
+  const $date    = document.getElementById('todayLabel');
+
+  function renderStats() {
+    const dates = loadDates();
+    const current = computeCurrent(dates);
+    let max = loadMax();
+    if (current > max) {
+      max = current;
+      saveMax(max);
+    }
+    $current.textContent = current;
+    $max.textContent = max;
+
+    const today = todayStr();
+    const isDone = dates.includes(today);
+    $btn.disabled = isDone;
+    $btn.textContent = isDone ? 'Уже отмечено ✓' : 'Mark as done';
+    $date.textContent = displayDate(today);
+  }
+
+  function renderHeatmap() {
+    const dates = loadDates();
+    const set = new Set(dates);
+    const today = todayStr();
+    $heat.innerHTML = '';
+
+    // 6 дней назад + сегодня = 7 ячеек
+    for (let i = 6; i >= 0; i--) {
+      const dateStr = addDays(today, -i);
+      const d = parseDate(dateStr);
+      const isToday = (dateStr === today);
+      const isDone  = set.has(dateStr);
+
+      const cell = document.createElement('div');
+      cell.className = 'day' + (isDone ? ' done' : '') + (isToday ? ' today' : '');
+
+      const wd = document.createElement('div');
+      wd.className = 'weekday';
+      wd.textContent = WEEKDAYS_RU[d.getDay()];
+
+      const icon = document.createElement('div');
+      icon.className = 'icon';
+      if (isDone) {
+        icon.textContent = '✓';
+      } else if (isToday) {
+        icon.textContent = '★';
+      } else {
+        icon.textContent = '○';
+      }
+
+      const dt = document.createElement('div');
+      dt.className = 'date';
+      dt.textContent = d.getDate();
+
+      cell.appendChild(wd);
+      cell.appendChild(icon);
+      cell.appendChild(dt);
+      $heat.appendChild(cell);
+    }
+  }
+
+  function renderAll() {
+    renderStats();
+    renderHeatmap();
+  }
+
+  // ---------- Обработчик кнопки ----------
+  $btn.addEventListener('click', () => {
+    if ($btn.disabled) return;
+    const today = todayStr();
+    const dates = loadDates();
+    if (dates.includes(today)) return; // защита от повторной отметки
+
+    dates.push(today);
+    saveDates(dates);
+
+    // Анимация
+    $btn.classList.add('celebrate');
+    setTimeout(() => $btn.classList.remove('celebrate'), 600);
+
+    renderAll();
+  });
+
+  // ---------- Авто-обновление при смене дня ----------
+  // Пересчитываем каждую минуту — если наступил новый день, кнопка снова активна.
+  let lastKnownDay = todayStr();
+  setInterval(() => {
+    const now = todayStr();
+    if (now !== lastKnownDay) {
+      lastKnownDay = now;
+      renderAll();
+    }
+  }, 60 * 1000);
+
+  // ---------- Первичный рендер ----------
+  renderAll();
+})();
+</script>
+</body>
+</html>
